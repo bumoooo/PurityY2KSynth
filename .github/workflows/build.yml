@@ -1,0 +1,48 @@
+name: Build VST3 (Windows x64)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only needed to attach the zip to a GitHub Release on tags
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure (Visual Studio 2022, x64)
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build (Release)
+        run: cmake --build build --config Release --parallel
+
+      - name: Show output
+        shell: pwsh
+        run: Get-ChildItem -Recurse build/PurityY2KSynth_artefacts/Release/VST3 | Select-Object FullName
+
+      - name: Upload VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PurityY2KSynth-VST3-Windows-x64
+          # Upload the parent folder so the zip keeps the PurityY2KSynth.vst3 bundle folder intact.
+          path: build/PurityY2KSynth_artefacts/Release/VST3/
+          if-no-files-found: error
+
+      - name: Zip for release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: Compress-Archive -Path "build/PurityY2KSynth_artefacts/Release/VST3/PurityY2KSynth.vst3" -DestinationPath PurityY2KSynth-VST3-Windows-x64.zip
+
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: PurityY2KSynth-VST3-Windows-x64.zip
