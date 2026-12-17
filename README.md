@@ -29,7 +29,7 @@ Every push builds the plugin with GitHub Actions: open the **Actions** tab, pick
 Requirements: Visual Studio 2022 (Desktop C++ workload) and CMake 3.22+.
 
 ```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake -S . -B build -A x64
 cmake --build build --config Release --parallel
 # -> build/PurityY2KSynth_artefacts/Release/VST3/PurityY2KSynth.vst3
 ```
